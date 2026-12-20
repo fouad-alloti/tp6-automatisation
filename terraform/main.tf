@@ -12,7 +12,7 @@ provider "docker" {}
 
 # Réseau commun aux conteneurs
 resource "docker_network" "tp" {
-  name = "tp_net"
+name="tp_net"
 }
 
 # N conteneurs web à partir de l'image construite avec Packer

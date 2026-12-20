@@ -1,0 +1,53 @@
+name: CI - TP6 Automatisation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  packer:
+    name: Packer - init / fmt / validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packer
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Installation de Packer
+        uses: hashicorp/setup-packer@main
+        with:
+          version: latest
+
+      - name: packer init
+        run: packer init .
+
+      - name: packer fmt (vérification du formatage)
+        run: packer fmt -check -diff .
+
+      - name: packer validate
+        run: packer validate .
+
+  terraform:
+    name: Terraform - fmt / init / validate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - name: Récupération du code
+        uses: actions/checkout@v4
+
+      - name: Installation de Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: terraform fmt (vérification du formatage)
+        run: terraform fmt -check -recursive -diff
+
+      - name: terraform init (sans backend)
+        run: terraform init -backend=false
+
+      - name: terraform validate
+        run: terraform validate

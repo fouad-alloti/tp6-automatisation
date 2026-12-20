@@ -1,0 +1,33 @@
+# -*- mode: ruby -*-
+# TP6 - Environnement de développement multi-VM
+
+VMS = {
+  "web" => { ip: "192.168.56.10", script: "scripts/web.sh" },
+  "db"  => { ip: "192.168.56.11", script: "scripts/db.sh"  }
+}
+
+Vagrant.configure("2") do |config|
+  config.vm.box              = "debian/bookworm64"
+  config.vm.box_check_update = false
+  config.vm.synced_folder ".", "/vagrant", disabled: true
+
+  config.vm.provider "virtualbox" do |vb|
+    vb.memory = 512
+    vb.cpus   = 1
+  end
+
+  VMS.each do |name, opts|
+    config.vm.define name do |node|
+      node.vm.hostname = name
+      node.vm.network "private_network", ip: opts[:ip]
+
+      if name == "web"
+        node.vm.synced_folder "./www", "/var/www/html", type: "rsync"
+      end
+
+      node.vm.provision "shell",
+        path: opts[:script],
+        env:  { "DB_PASSWORD" => ENV["DB_PASSWORD"] }
+    end
+  end
+end

@@ -1,0 +1,7 @@
+# Dossier des providers
+.terraform/
+# Fichiers d'état (contiennent des secrets en clair)
+*.tfstate
+*.tfstate.*
+# Fichiers de variables secrets
+*.secret.tfvars
